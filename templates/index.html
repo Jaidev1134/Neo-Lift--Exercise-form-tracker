@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workout Vision - Deadlift Kinematics & Barbell Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="cyber-grid-bg"></div>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">NEO-LIFT <span class="brand-accent">CV</span></h1>
+          <p class="brand-subtitle">Universal Biomechanical Deadlift Tracker</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot pulse"></span>
+        <span class="status-text">AI ENGINE ACTIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    
+    <!-- Hero / Intro -->
+    <section class="hero-section">
+      <div class="hero-tag">COMPUTER VISION + KINEMATIC HYSTERESIS</div>
+      <h2 class="hero-title">Upload Workout Video.<br><span class="gradient-text">Instant Form, Reps & Bar Path HUD.</span></h2>
+      <p class="hero-desc">
+        Zero hardcoded frame counters. Supports Side Profile, Front-Angled, and Rear views with automatic stance classification (Sumo vs. Conventional) and glowing barbell bar-path trails.
+      </p>
+    </section>
+
+    <!-- Upload & Quick Select Grid -->
+    <div class="input-grid">
+      <!-- Upload Card -->
+      <div class="card upload-card">
+        <div class="card-header">
+          <span class="card-step">01</span>
+          <h3>Upload Video File</h3>
+        </div>
+
+        <form id="uploadForm">
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="videoInput" name="video" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/avi" hidden>
+            
+            <div class="drop-content" id="dropPrompt">
+              <div class="upload-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4>Drag & drop workout video here</h4>
+              <p>or <button type="button" class="browse-link" id="browseBtn">browse files</button> from your device</p>
+              <div class="file-limits">Supports MP4, MOV, AVI, WEBM (Up to 500MB)</div>
+            </div>
+
+            <!-- File Selected Preview -->
+            <div class="selected-file-view hidden" id="selectedFileView">
+              <div class="file-info-box">
+                <div class="file-icon">📹</div>
+                <div class="file-meta">
+                  <div class="file-name" id="selectedFileName">video.mp4</div>
+                  <div class="file-size" id="selectedFileSize">0 MB</div>
+                </div>
+                <button type="button" class="btn-icon" id="removeFileBtn" title="Remove file">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="analyzeBtn" disabled>
+            <span class="btn-icon-svg">⚡</span>
+            <span>ANALYZE WORKOUT VIDEO</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Quick Benchmark Sample Selector -->
+      <div class="card sample-card">
+        <div class="card-header">
+          <span class="card-step">02</span>
+          <h3>Or Try A Benchmark Sample</h3>
+        </div>
+        <p class="sample-intro">Click any calibrated benchmark video to analyze it immediately without uploading:</p>
+
+        <div class="sample-list">
+          {% for s in samples %}
+          <div class="sample-item" data-id="{{ s.id }}">
+            <div class="sample-icon">🏋️</div>
+            <div class="sample-details">
+              <div class="sample-name">{{ s.name }}</div>
+              <div class="sample-desc">{{ s.desc }}</div>
+            </div>
+            <button class="btn btn-outline btn-sm sample-run-btn">Run</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing Modal / Indicator -->
+    <div class="processing-overlay hidden" id="processingOverlay">
+      <div class="processing-card">
+        <div class="radar-spinner">
+          <div class="radar-sweep"></div>
+          <div class="radar-dot"></div>
+        </div>
+
+        <h3 class="processing-title">PROCESSING WORKOUT VIDEO</h3>
+        <p class="processing-sub" id="processingStatusText">Running lifter kinematics and MediaPipe mesh detection...</p>
+
+        <div class="hud-steps">
+          <div class="hud-step active" id="step1">
+            <span class="step-check">✓</span> <span>1. MediaPipe 33-point Lifter Posture Tracking</span>
+          </div>
+          <div class="hud-step" id="step2">
+            <span class="step-check">○</span> <span>2. Camera Angle & Stance Geometry Classification</span>
+          </div>
+          <div class="hud-step" id="step3">
+            <span class="step-check">○</span> <span>3. Barbell Sleeve Collar / Plate Localization</span>
+          </div>
+          <div class="hud-step" id="step4">
+            <span class="step-check">○</span> <span>4. Bar Path Trail & Cyclic Rep Hysteresis Counting</span>
+          </div>
+          <div class="hud-step" id="step5">
+            <span class="step-check">○</span> <span>5. HTML5 H.264 High-Fidelity Transcoding</span>
+          </div>
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div class="time-elapsed" id="elapsedTimer">Processing: 0.0s</div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section class="results-section hidden" id="resultsSection">
+      <div class="results-header">
+        <div>
+          <span class="results-tag">ANALYSIS COMPLETE</span>
+          <h2 class="results-title" id="resultsVideoName">Workout Analysis Result</h2>
+        </div>
+        <div class="results-actions">
+          <a href="#" class="btn btn-primary" id="downloadBtn" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-svg">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Download Annotated MP4
+          </a>
+          <button class="btn btn-secondary" id="resetBtn">Analyze Another</button>
+        </div>
+      </div>
+
+      <!-- Telemetry KPI Dashboard Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card metric-primary">
+          <div class="metric-label">TOTAL CONFIRMED REPS</div>
+          <div class="metric-value-large" id="metricReps">0</div>
+          <div class="metric-sub" id="metricRepsSub">100% Lockout & Reset Verified</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">EXERCISE & STANCE</div>
+          <div class="metric-value" id="metricExercise">CONVENTIONAL</div>
+          <div class="metric-sub" id="metricExerciseSub">Lifter Grip vs Knee Ratio</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">CAMERA PERSPECTIVE</div>
+          <div class="metric-value" id="metricView">FRONT_ANGLED</div>
+          <div class="metric-sub" id="metricViewSub">Adaptive Coordinate Plane</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">VIDEO RESOLUTION & FPS</div>
+          <div class="metric-value" id="metricRes">1080x1920</div>
+          <div class="metric-sub" id="metricFps">30.0 FPS • 0 Frames</div>
+        </div>
+      </div>
+
+      <!-- Video Player Viewer Card -->
+      <div class="results-workspace">
+      <div class="card video-viewer-card">
+        <div class="viewer-tabs">
+          <button class="tab-btn active" data-tab="annotated">🎯 Annotated Video (HUD + Bar Trail)</button>
+          <button class="tab-btn" data-tab="original">📹 Original Upload</button>
+          <button class="tab-btn" data-tab="split">⚖️ Side-by-Side Comparison</button>
+        </div>
+
+        <!-- Single Annotated Player View -->
+        <div class="video-container tab-content active" id="tabAnnotated">
+          <video id="annotatedVideoPlayer" controls playsinline loop preload="auto">
+            <source src="" type="video/mp4" id="annotatedSource">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+
+        <!-- Single Original Player View -->
+        <div class="video-container tab-content" id="tabOriginal">
+          <video id="originalVideoPlayer" controls playsinline loop preload="auto">
+            <source src="" type="video/mp4" id="originalSource">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+
+        <!-- Side-by-Side Comparison View -->
+        <div class="split-video-container tab-content" id="tabSplit">
+          <div class="split-col">
+            <div class="split-label">Original Video</div>
+            <video id="splitOriginalPlayer" controls playsinline loop preload="auto">
+              <source src="" type="video/mp4" id="splitOriginalSource">
+            </video>
+          </div>
+          <div class="split-col">
+            <div class="split-label">Annotated Video (HUD + Trail)</div>
+            <video id="splitAnnotatedPlayer" controls playsinline loop preload="auto">
+              <source src="" type="video/mp4" id="splitAnnotatedSource">
+            </video>
+          </div>
+        </div>
+
+        <!-- Quick Video Controls Bar -->
+        <div class="video-footer-bar">
+          <div class="feature-pills">
+            <span class="pill pill-cyan">Neon Cyan: Pull Phase</span>
+            <span class="pill pill-green">Lime: Lockout Peak</span>
+            <span class="pill pill-pink">Magenta: Lowering</span>
+            <span class="pill pill-yellow">Yellow HUD: Live Reps</span>
+          </div>
+          <div class="video-playback-hint">
+            Tip: Press Spacebar to Play/Pause, Use controls to adjust playback speed
+          </div>
+        </div>
+      </div>
+
+      <section class="card coach-chat-card" aria-labelledby="coachChatTitle">
+        <div class="coach-chat-heading">
+          <div>
+            <span class="results-tag">VIDEO-AWARE GEMINI COACH</span>
+            <h3 id="coachChatTitle">Ask about this lift</h3>
+            <p class="coach-chat-intro">Ask about a rep, the bar path, or the movement you see in your clip.</p>
+          </div>
+          <span class="coach-chat-status {{ 'configured' if chat_configured else 'not-configured' }}" id="coachChatStatus">
+            {{ 'PREPARING VIDEO' if chat_configured else 'ADD GEMINI API KEY' }}
+          </span>
+        </div>
+        <div class="coach-chat-note">
+          To answer video-specific questions, the original clip and time-stamped pose/bar measurements are sent to Google Gemini. Pose angles are single-camera estimates, not medical measurements.
+          {% if not chat_configured %} Add <code>GEMINI_API_KEY</code> to <code>.env</code> and restart the app.{% endif %}
+        </div>
+        <div class="coach-chat-messages" id="coachChatMessages" role="log" aria-live="polite" aria-label="Chat messages">
+          <div class="coach-message assistant-message">Upload a deadlift video to start a conversation about the movement in that clip.</div>
+        </div>
+        <form class="coach-chat-form" id="coachChatForm">
+          <label class="visually-hidden" for="coachChatInput">Your question about this video</label>
+          <textarea id="coachChatInput" rows="2" maxlength="2000" placeholder="Ask about a rep or movement in this video…" required disabled></textarea>
+          <button class="btn btn-primary" id="coachChatSend" type="submit" disabled>Send</button>
+        </form>
+        <div class="coach-chat-footnote" id="coachChatFootnote">Analyze a clip; the coach will become available once Gemini has processed it.</div>
+      </section>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>NEO-LIFT CV • Universal Biomechanical Computer Vision Engine</div>
+      <div class="footer-links">
+        <span>MediaPipe Pose</span> • <span>Kinematic Hysteresis</span> • <span>OpenCV Fast-Track</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+

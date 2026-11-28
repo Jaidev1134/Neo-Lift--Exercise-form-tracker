@@ -1,0 +1,217 @@
+REFERENCE PROJECT SUMMARIES
+==========================
+
+Purpose
+-------
+This note records what the five projects in this folder do, how their ideas
+relate to NEO-LIFT, and their practical strengths and limitations. The review
+is based on the local README files and selected source/entry-point files.
+These were reference projects; they are not imported as runtime dependencies
+by NEO-LIFT. The relevance notes below describe useful comparison or design
+ideas, not code that is known to have been incorporated.
+
+
+1. LiftRight
+------------
+GitHub: https://github.com/Mohammed-Al-Attabi/LiftRight
+
+What it does:
+Uses MediaPipe pose landmarks and a webcam to track squat and deadlift
+movement phases, count repetitions, and provide simple stance/grip feedback.
+It uses separate scikit-learn classifiers trained on landmark data and runs
+through a Flask interface.
+
+Potential contribution to NEO-LIFT:
+Useful as a small example of combining pose landmarks, a learned movement
+phase classifier, rep counting, angle-based feedback, and a web interface.
+It offers a comparison point for exercise-specific classification.
+
+Positives:
+- Covers both squats and deadlifts.
+- Includes training notebooks and their landmark datasets alongside the
+  trained classifiers, making the basic training workflow inspectable.
+- Provides live rep and simple form feedback in a web app.
+
+Negatives and limitations:
+- The documented scope is only squat and deadlift, with simple stance/grip
+  rules; it is not a broad biomechanics assessment system.
+- Predictions depend on the quality and coverage of its collected landmark
+  training data and trained classifiers.
+- Its README does not describe a broad benchmark or validation protocol.
+
+
+2. Sports2D
+-----------
+GitHub: https://github.com/davidpagnon/Sports2D
+
+What it does:
+Processes a video or webcam feed to estimate 2D keypoint trajectories and
+joint/segment angles. Its README describes multiple-person support and an
+optional workflow for skeletal kinematics through OpenSim/Pose2Sim.
+
+Potential contribution to NEO-LIFT:
+Useful as a reference for turning pose estimates into trajectories and
+biomechanical measurements, and for documenting camera-plane assumptions.
+It can inform how NEO-LIFT explains camera setup and the limits of 2D
+measurements.
+
+Positives:
+- Supports videos and webcams, multiple people, and several pose-estimation
+  backends/workflows.
+- Provides a more general motion-analysis workflow than a rep counter.
+- Its documentation states important camera-plane and pose-estimation
+  caveats clearly.
+
+Negatives and limitations:
+- Its own documentation says angle quality depends on the pose estimator.
+- 2D results are suitable only when motion is approximately in the filmed
+  sagittal or frontal plane and the camera is aligned with that plane.
+- It is a general motion-analysis project, not an exercise-specific rep,
+  stance, or form-quality evaluator like NEO-LIFT.
+
+
+3. Pose Detection - Exercise Movement Analysis
+----------------------------------------------
+GitHub:
+https://github.com/Phanendra24111/Pose-Detection-Exercise-Movement-Analysis
+
+What it does:
+Describes a MediaPipe Pose video pipeline for five lower-body exercises:
+squat, deadlift, hip thrust, leg extension, and Romanian deadlift. It
+calculates 2D joint angles, counts reps from angle thresholds, flags form
+deviations, and reports measures such as range of motion, smoothness,
+symmetry, and angular velocity. The README identifies code.py as the
+pipeline script and describes CSV/plot outputs.
+
+Potential contribution to NEO-LIFT:
+Useful as a reference for organizing per-video and per-repetition measurements
+and exporting quantitative results. The range-of-motion and movement-quality
+measures suggest possible future evaluation dimensions beyond rep accuracy.
+
+Positives:
+- Covers several lower-body exercises in one analysis pipeline.
+- Describes smoothing landmarks and selecting the more visible body side.
+- Reports multiple movement measures and produces data/plot outputs.
+
+Negatives and limitations:
+- The described measurements are based on 2D landmarks and fixed angle
+  thresholds, so camera placement, occlusion, and person-to-camera angle can
+  affect them.
+- The README describes video analysis and threshold-based rep segmentation;
+  it does not establish that its form labels are clinically validated.
+- The available README describes a single main script, so modularity and
+  extensibility may be limited compared with a layered application.
+
+
+4. ExerciseIQ
+-------------
+GitHub: https://github.com/Asterisk4589/ExerciseIQ
+
+What it does:
+Presents a modular movement-analysis design using MediaPipe pose detection,
+a biomechanics layer, exercise logic, live feedback, and session analytics.
+The included demonstration and exercise-specific implementation focus on
+squats, with angles, range of motion, movement phases, rep counting, and form
+feedback.
+
+Potential contribution to NEO-LIFT:
+Useful as an architectural reference for separating pose extraction,
+biomechanics, exercise-specific logic, and reporting. It also illustrates
+feedback and session summaries that could complement NEO-LIFT's existing
+rep, stance, camera-view, and timing evaluation.
+
+Positives:
+- Clear modular architecture and readable separation of analysis stages.
+- Looks beyond rep counting to movement quality and post-session analytics.
+- The squat demonstration gives a concrete example of real-time feedback.
+
+Negatives and limitations:
+- The README presents a broad future-facing platform, while the local
+  implementation is centered on squat analysis; support for the full range
+  of stated goals should not be assumed.
+- Biomechanical judgments based on pose landmarks and thresholds inherit
+  camera-angle, visibility, and pose-estimation errors.
+- The README does not provide evidence of broad exercise coverage or a
+  validated assessment study.
+
+
+5. rtmlib
+---------
+GitHub: https://github.com/Tau-J/rtmlib
+
+What it does:
+Provides lightweight human and animal pose-estimation interfaces using
+RTMPose/ViTPose model families, with ONNX Runtime and other optional inference
+backends. It includes body, whole-body, and related pose-estimation utilities.
+
+Potential contribution to NEO-LIFT:
+Useful as a possible alternative pose-estimation backend if NEO-LIFT later
+needs to compare pose models, keypoint coverage, or inference performance.
+It is a library building block, not a complete lifting-analysis application.
+
+Positives:
+- Offers multiple model sizes/modes and inference backends.
+- Focuses on straightforward use without requiring the full OpenMMLab stack.
+- Can provide pose-estimation options beyond a single fixed model family.
+
+Negatives and limitations:
+- It estimates poses; it does not itself identify lifting repetitions,
+  classify stance/camera view, or assess exercise form.
+- Model setup, backend availability, hardware, and inference settings affect
+  speed and accuracy; integration and evaluation would be NEO-LIFT's work.
+- Switching pose libraries alone would not solve exercise-specific
+  measurement or validation needs.
+
+
+6. Velocity Lift
+----------------
+GitHub: https://github.com/reybui/velocity-lift
+Local checkout: .candidate_velocity_lift/
+
+What it does:
+An experimental barbell plate detection and tracking pipeline intended to
+measure bar movement from video. The repository contains a YOLO-based plate
+detector and analysis modules for extracting plate trajectories and rep
+intervals.
+
+Connection to NEO-LIFT:
+This project is directly used by the current analyzer. In analyze_workout.py,
+_load_candidate_plate_detector() loads the YOLO plate model from the checkout's
+server/models/plate.pt, and adds its server/ and vendor/ directories to
+Python's import path. _run_candidate_plate_analysis() invokes its
+pipeline.detect and pipeline.analyze modules for selected low-confidence or
+specific camera/style cases. NEO-LIFT then applies its own checks and rep
+counter to the detected plate path in the selected flow.
+
+Cleanup decision:
+Keep .candidate_velocity_lift/ while this optional integration remains in
+analyze_workout.py. Deleting the checkout would disable the YOLO plate
+analysis fallback and may break those code paths. It can only be removed
+after the integration is deliberately removed or replaced and the analyzer
+no longer imports files from this directory.
+
+Positives:
+- Adds plate detection as another bar-motion signal alongside pose and
+  optical tracking.
+- Supplies YOLO detection and plate trajectory analysis used by the current
+  analyzer's fallback path.
+
+Negatives and limitations:
+- NEO-LIFT depends on the local checkout layout and bundled vendor files for
+  this optional path, so the integration is not self-contained in the main
+  project environment.
+- The analyzer only selects this path for configured fallback conditions;
+  its availability does not mean every video is processed with YOLO.
+- Detection can still fail from occlusion, camera view, or low detector
+  coverage, and the main analyzer applies additional selection thresholds.
+
+
+Overall note
+------------
+These projects provide useful design and comparison references for pose
+estimation, 2D biomechanics, repetition logic, feedback, and reporting. Their
+reported features and limitations should not be treated as evidence that they
+were integrated into NEO-LIFT or that their metrics are directly comparable
+without running the same evaluation data and protocol. Velocity Lift is the
+exception: the local checkout is currently used by an optional YOLO plate
+analysis path, as described above.

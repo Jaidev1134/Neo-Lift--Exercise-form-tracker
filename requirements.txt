@@ -1,0 +1,22 @@
+# Core Computer Vision & Deep Learning
+opencv-python>=4.8.0
+mediapipe>=0.10.14
+numpy>=1.24.0,<2.0.0
+scipy>=1.10.0
+
+# Visualization & Scientific Plotting
+matplotlib>=3.7.0
+
+# Web Application & API Backend
+flask>=3.0.0
+werkzeug>=3.0.0
+python-dotenv>=1.0.1
+google-genai>=3.6.1
+
+# Video Transcoding & Web-Streaming Support
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9
+av>=11.0.0
+
+# Quality Assurance & Testing
+pytest>=7.4.0

@@ -1,0 +1,130 @@
+NEO-LIFT CV | FOUR-MODEL COMPARISON
+=================================
+Run started: 2026-11-28 11:49:53
+Dataset: 35 labeled clips | Train: 30 | Assigned test: 5
+
+1. REP-COUNT METRICS
+--------------------
+Precision, recall and F1 are macro averages over distinct rep-count classes.
+Accuracy is exact-count accuracy: predicted count equals filename count.
+
+| Model                                | Accuracy | Macro precision | Macro recall | Macro F1 | MAE    | Exact match |
+|--------------------------------------|----------|-----------------|--------------|----------|--------|-------------|
+| MediaPipe wrist proxy                | 42.86%   | 0.2836          | 0.1693       | 0.1919   | 1.0571 | 15 / 35     |
+| Lucas-Kanade optical flow            | 48.57%   | 0.4694          | 0.2891       | 0.3565   | 1.1143 | 17 / 35     |
+| Naive global NCC                     | 51.43%   | 0.3056          | 0.2571       | 0.2767   | 1.2000 | 18 / 35     |
+| NEO-LIFT frontend (MediaPipe + YOLO) | 91.43%   | 0.8571          | 0.8367       | 0.8462   | 0.0857 | 32 / 35     |
+
+2. VIDEO OUTCOME: CORRECT VS MISMATCHED
+---------------------------------------
+This is a per-model outcome count: a video is correct when its predicted
+rep count matches the filename count; otherwise it is mismatched.
+
+| Model                                 | Correct videos  | Mismatched videos |
+|---------------------------------------|-----------------|-------------------|
+| MediaPipe wrist proxy                 | 15              | 20                |
+| Lucas-Kanade optical flow             | 17              | 18                |
+| Naive global NCC                      | 18              | 17                |
+| NEO-LIFT frontend (MediaPipe + YOLO)  | 32              | 3                 |
+
+3. REP-COUNT MISSES BY MODEL
+----------------------------
+Each entry is video: expected count -> predicted count.
+
+MediaPipe wrist proxy (20 misses)
+v2_sumo_front_3.mp4: 3 -> 1; v3_conventional_side_1.mp4: 1 -> 2;
+v6_conventional_side_3.mp4: 3 -> 2; v7_conventional_side_2.mp4: 2 -> 1;
+v8_conventional_side_1.mp4: 1 -> 2; v9_sumo_front_3.mp4: 3 -> 5;
+v10_sumo_side_1.mp4: 1 -> 2; v11_sumo_front_1.mp4: 1 -> 2;
+v13_sumo_front_1.mp4: 1 -> 2; v14_sumo_front_3.mp4: 3 -> 5;
+v17_sumo_front_1.mp4: 1 -> 3; v18_sumo_front_4.mp4: 4 -> 5;
+v19_sumo_front_1.mp4: 1 -> 5; v21_conventional_front_4.mp4: 4 -> 1;
+v29_sumo_front9.mp4: 9 -> 13; v30_convetional_front_1.mp4: 1 -> 2;
+v31_sumo_front_1.mp4: 1 -> 2; v32_sumo_side_1.mp4: 1 -> 2;
+v33_conventional_side_2.mp4: 2 -> 5; v34_sumo_side_6.mp4: 6 -> 10.
+
+Lucas-Kanade optical flow (18 misses)
+v3_conventional_side_1.mp4: 1 -> 0; v6_conventional_side_3.mp4: 3 -> 0;
+v7_conventional_side_2.mp4: 2 -> 1; v9_sumo_front_3.mp4: 3 -> 0;
+v11_sumo_front_1.mp4: 1 -> 0; v12_sumo_front_1.mp4: 1 -> 0;
+v13_sumo_front_1.mp4: 1 -> 0; v16_sumo_front_4.mp4: 4 -> 0;
+v20_conventional_side_1.mp4: 1 -> 0; v22_conventional_front_1.mp4: 1 -> 0;
+v23_conventional_front_1.mp4: 1 -> 0; v27_conventional_front_1.mp4: 1 -> 0;
+v28_conventional_front_2.mp4: 2 -> 1; v29_sumo_front9.mp4: 9 -> 0;
+v30_convetional_front_1.mp4: 1 -> 0; v31_sumo_front_1.mp4: 1 -> 2;
+v34_sumo_side_6.mp4: 6 -> 1; v35_sumo_front_3.mp4: 3 -> 0.
+
+Naive global NCC (17 misses)
+v3_conventional_side_1.mp4: 1 -> 0; v6_conventional_side_3.mp4: 3 -> 0;
+v7_conventional_side_2.mp4: 2 -> 1; v10_sumo_side_1.mp4: 1 -> 0;
+v15_sumo_front_1.mp4: 1 -> 5; v16_sumo_front_4.mp4: 4 -> 0;
+v17_sumo_front_1.mp4: 1 -> 3; v18_sumo_front_4.mp4: 4 -> 2;
+v20_conventional_side_1.mp4: 1 -> 0; v21_conventional_front_4.mp4: 4 -> 0;
+v24_conventional_side_1.mp4: 1 -> 2; v25_conventional_side_1.mp4: 1 -> 0;
+v28_conventional_front_2.mp4: 2 -> 0; v29_sumo_front9.mp4: 9 -> 14;
+v30_convetional_front_1.mp4: 1 -> 0; v31_sumo_front_1.mp4: 1 -> 7;
+v35_sumo_front_3.mp4: 3 -> 0.
+
+NEO-LIFT frontend (MediaPipe + YOLO) (3 misses)
+v19_sumo_front_1.mp4: 1 -> 0; v22_conventional_front_1.mp4: 1 -> 0;
+v23_conventional_front_1.mp4: 1 -> 0.
+
+4. MODEL 4 STANCE AND CAMERA-VIEW METRICS
+-----------------------------------------
+| Classification | Accuracy | Macro precision | Macro recall | Macro F1 | Weighted P/R/F1          |
+|----------------|----------|-----------------|--------------|----------|--------------------------|
+| Stance         | 97.14%   | 0.9706          | 0.9737       | 0.9713   | 0.9731 / 0.9714 / 0.9715 |
+| Camera view    | 97.14%   | 0.9783          | 0.9616       | 0.9689   | 0.9727 / 0.9714 / 0.9712 |
+
+Stance per-class scores
+| Actual class | Support | Precision | Recall | F1     |
+|--------------|---------|-----------|--------|--------|
+| Conventional | 16      | 0.9412    | 1.0000 | 0.9697 |
+| Sumo         | 19      | 1.0000    | 0.9474 | 0.9730 |
+
+Stance confusion matrix (rows=actual, columns=predicted)
+Actual\Pred  | Conventional | Sumo
+-------------+--------------+-----
+Conventional | 16           | 0
+Sumo         | 1            | 18
+
+Camera-view per-class scores
+| Actual class | Support | Precision | Recall | F1     |
+|--------------|---------|-----------|--------|--------|
+| Front        | 22      | 0.9565    | 1.0000 | 0.9778 |
+| Side         | 13      | 1.0000    | 0.9231 | 0.9600 |
+
+Camera-view confusion matrix (rows=actual, columns=predicted)
+Actual\Pred | Front | Side
+------------+-------+-----
+Front       | 22    | 0
+Side        | 1     | 12
+
+Model 4 classification misses
+- Stance: v29_sumo_front9.mp4 (expected sumo, predicted conventional).
+- Camera view: v34_sumo_side_6.mp4 (expected side, predicted front).
+
+5. MODEL 4 PROCESSING TIME
+--------------------------
+| Videos | Mean (s) | Median (s) | Min (s) | Max (s) | Mean FPS | Median FPS |
+|--------|----------|------------|---------|---------|----------|------------|
+| 35     | 27.514   | 21.877     | 8.627   | 151.267 | 11.821   | 11.360     |
+
+6. METHOD AND CAVEATS
+---------------------
+Model 4 is a fresh run of analyze_workout.analyze_video, the analyzer called
+by Flask. It combines MediaPipe pose with the YOLO plate-detection path and
+the project rep counter, subject to tracker selection and fallback logic.
+Models 1-3 are reused by video ID from the saved legacy comparison.
+
+The five assigned test clips were examined during development and tuning; this
+is not an untouched holdout. Rep-count P/R/F1 treats distinct count values as
+classes and does not measure event-level timing. Stance/view metrics are only
+available for Model 4. Historical baseline run times are not directly
+comparable with Model 4's fresh per-video processing times.
+
+Companion files:
+- Per-video results: four_model_frontend_35_metrics_per_video.csv
+- Metrics and confusion cells: four_model_frontend_35_metrics.csv
+- Full structured metrics: four_model_frontend_35_metrics.json
+- Chart: four_model_frontend_35_metrics.png
